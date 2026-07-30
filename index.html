@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小宸 | Space</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000000;
+            font-family: "Consolas", monospace;
+            color: #ffffff;
+            overflow-x: hidden;
+            position: relative;
+            transition: background-color 0.6s ease, color 0.6s ease;
+        }
+
+        #effectCanvas {
+            position: fixed;
+            width: 100vw;
+            height: 100vh;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            pointer-events: none;
+            background: transparent;
+        }
+
+        .wrap {
+            width: 94%;
+            max-width: 900px;
+            margin: 60px auto;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .avatar {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            box-shadow: 0 0 18px rgba(255,255,255,0.35);
+            object-fit: cover;
+        }
+
+        .username {
+            font-size: 36px;
+            margin-top: 20px;
+            letter-spacing: 4px;
+        }
+
+        .intro-text {
+            margin-top: 16px;
+            font-size: 18px;
+            opacity: 0.85;
+            line-height: 1.7;
+        }
+        /* 实时时间样式 */
+        .time-text{
+            margin-top:14px;
+            font-size:17px;
+            opacity:0.75;
+            letter-spacing:1px;
+        }
+
+        .divider {
+            width: 60%;
+            height: 1px;
+            background: #ffffff;
+            margin: 35px auto;
+            opacity: 0.4;
+            transition: background 0.6s;
+        }
+
+        .section-title {
+            font-size: 22px;
+            margin: 30px 0 18px;
+        }
+
+        .link-item a {
+            display: block;
+            color: inherit;
+            font-size: 18px;
+            margin: 12px 0;
+            text-decoration: none;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        .link-item a:hover {
+            text-shadow: 0 0 8px rgba(120,120,120,0.5);
+        }
+
+        .timeline-btn {
+            display: inline-block;
+            color: inherit;
+            font-size: 20px;
+            padding: 10px 26px;
+            border: 1px solid currentColor;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin: 10px 6px;
+        }
+        .timeline-btn:hover {
+            background-color: rgba(128,128,128,0.15);
+            box-shadow: 0 0 10px rgba(128,128,128,0.25);
+        }
+
+        .footer-text {
+            font-size: 15px;
+            opacity: 0.6;
+            margin-top: 35px;
+        }
+
+        .copyright {
+            margin-top: 20px;
+            font-size: 16px;
+            opacity: 0.7;
+        }
+
+        .page {
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            visibility: hidden;
+            height: 0;
+            overflow: hidden;
+        }
+        .page.active {
+            opacity: 1;
+            transform: translateY(0);
+            visibility: visible;
+            height: auto;
+            overflow: visible;
+        }
+
+        .page-title {
+            font-size: 34px;
+            letter-spacing: 3px;
+            margin-bottom: 30px;
+        }
+
+        .back-btn {
+            color: inherit;
+            font-size: 18px;
+            cursor: pointer;
+            margin-bottom: 30px;
+            display: inline-block;
+        }
+        .back-btn:hover {
+            text-shadow: 0 0 8px rgba(120,120,120,0.5);
+        }
+
+        .timeline-item {
+            margin: 24px 0;
+            line-height: 1.7;
+        }
+        .time {
+            font-weight: bold;
+        }
+
+        .circle-mini-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid currentColor;
+            background: rgba(128,128,128,0.08);
+            color: inherit;
+            font-size: 13px;
+            cursor: pointer;
+            opacity: 0.35;
+            transition: 0.25s;
+            z-index: 999;
+        }
+        .circle-mini-btn:hover {
+            opacity: 0.9;
+        }
+
+        .choice-btn {
+            display: inline-block;
+            padding: 8px 22px;
+            margin: 12px 8px;
+            border: 1px solid currentColor;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: inherit;
+        }
+        .choice-btn:hover {
+            background: rgba(128,128,128,0.15);
+        }
+
+        .egg-line {
+            font-size: 24px;
+            margin: 22px 0;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+
+        .lot-content{
+            margin:40px 0;
+            font-size:22px;
+            min-height:120px;
+            line-height:1.8;
+        }
+        .lot-btn{
+            font-size:22px;
+            padding:12px 32px;
+        }
+
+        /* ===== 计算器样式 ===== */
+        .calc-box{
+            max-width:320px;
+            margin:20px auto;
+        }
+        #calcInput{
+            width:100%;
+            font-size:26px;
+            padding:12px;
+            text-align:right;
+            margin-bottom:12px;
+            background:transparent;
+            border:1px solid currentColor;
+            color:inherit;
+        }
+        .calc-grid{
+            display:grid;
+            grid-template-columns: repeat(4,1fr);
+            gap:8px;
+        }
+        .calc-grid button{
+            padding:14px;
+            font-size:18px;
+            background:transparent;
+            border:1px solid currentColor;
+            color:inherit;
+            cursor:pointer;
+        }
+        .calc-grid button:hover{
+            background:rgba(128,128,128,0.15);
+        }
+
+        /* ===== 猜数字 ===== */
+        .guess-area{
+            margin:30px auto;
+        }
+        #guessInput{
+            font-size:20px;
+            padding:8px;
+            width:160px;
+            background:transparent;
+            border:1px solid currentColor;
+            color:inherit;
+            text-align:center;
+        }
+        #guessTip{
+            margin:20px 0;
+            font-size:20px;
+        }
+
+        /* ===== 贪吃蛇 ===== */
+        #snakeCanvas{
+            border:1px solid currentColor;
+            background:transparent;
+            margin:15px auto;
+        }
+        /* 虚拟方向按键布局 */
+        .snake-ctrl{
+            margin:15px auto;
+            max-width:220px;
+            display:grid;
+            grid-template-areas:
+                ". up ."
+                "left . right"
+                ". down .";
+            gap:8px;
+        }
+        .snake-ctrl button{
+            width:60px;
+            height:60px;
+            font-size:24px;
+            background:transparent;
+            border:1px solid currentColor;
+            color:inherit;
+            cursor:pointer;
+        }
+        .snake-ctrl button:active{
+            background:rgba(128,128,128,0.25);
+        }
+        .btn-up{grid-area:up;}
+        .btn-down{grid-area:down;}
+        .btn-left{grid-area:left;}
+        .btn-right{grid-area:right;}
+    </style>
+</head>
+<body>
+<canvas id="effectCanvas"></canvas>
+
+<button class="circle-mini-btn" onclick="switchPage('eggSelectPage')">·</button>
+
+<div class="wrap">
+    <!-- 主页 -->
+    <div class="page active" id="homePage">
+        <img class="avatar" src="avatar.png" alt="头像">
+        <h1 class="username">小宸</h1>
+        <p class="intro-text">爱吃78的人</p>
+        <!-- 实时时间 -->
+        <p class="time-text" id="realTime"></p>
+
+        <div class="divider"></div>
+        <div class="timeline-btn" onclick="switchPage('timelinePage')">▶ TIME LINE 时间线</div>
+        <div class="timeline-btn" onclick="switchPage('lotPage')">▶ 抽签占卜</div>
+        <div class="timeline-btn" onclick="switchPage('effectSetPage')">▶ 特效设置</div>
+        <div class="timeline-btn" onclick="switchPage('calcPage')">▶ 计算器</div>
+        <div class="timeline-btn" onclick="switchPage('guessPage')">▶ 猜数字</div>
+        <div class="timeline-btn" onclick="switchPage('snakePage')">▶ 贪吃蛇</div>
+        <div class="divider"></div>
+
+        <h3 class="section-title">我的主页</h3>
+        <div class="link-item">
+            <a href="https://b23.tv/mQEpn8U">▶ B站主页</a>
+            <a href="#">▶ 快手主页</a>
+        </div>
+
+        <p class="footer-text">// SYSTEM ONLINE | SPACE //</p>
+        <p class="copyright">@2026 小宸</p>
+    </div>
+
+    <!-- 时间线 -->
+    <div class="page" id="timelinePage">
+        <h1 class="page-title">TIME LINE 时间线</h1>
+        <div class="back-btn" onclick="switchPage('homePage')">← 返回主页</div>
+
+        <div class="timeline-item">
+            <span class="time">[2026.07]</span> 搭建个人主页
+        </div>
+        <div class="timeline-item">
+            <span class="time">[待添加]</span> 新增事件
+        </div>
+
+        <div class="divider"></div>
+        <p class="copyright">@2026 小宸</p>
+    </div>
+
+    <!-- 彩蛋选择 -->
+    <div class="page" id="eggSelectPage">
+        <h2 style="font-size:26px;margin:40px 0;">要看彩蛋吗？</h2>
+        <div>
+            <div class="choice-btn" onclick="switchPage('eggPage')">要看</div>
+            <div class="choice-btn" onclick="switchPage('homePage')">不要</div>
+        </div>
+        <div class="divider"></div>
+        <p class="copyright">@2026 小宸</p>
+    </div>
+
+    <!-- 彩蛋页面 -->
+    <div class="page" id="eggPage">
+        <div class="egg-line">祝你万事如意</div>
+        <div class="egg-line">心想事成</div>
+        <div class="egg-line">天天开心！！！</div>
+        <div class="back-btn" onclick="switchPage('homePage')">← 返回主页</div>
+        <div class="divider"></div>
+        <p class="copyright">@2026 小宸</p>
+    </div>
+
+    <!-- 抽签页面 -->
+    <div class="page" id="lotPage">
+        <h1 class="page-title">抽签占卜</h1>
+        <div class="back-btn" onclick="switchPage('homePage')">← 返回主页</div>
+
+        <div class="lot-content" id="lotText">
+            点击下方按钮开始抽签
+        </div>
+        <div class="timeline-btn lot-btn" onclick="startLot()">开始抽签</div>
+
+        <div class="divider"></div>
+        <p class="copyright">抽签仅供娱乐</p>
+    </div>
+
+    <!-- 特效设置页面 -->
+    <div class="page" id="effectSetPage">
+        <h1 class="page-title">特效控制面板</h1>
+        <div class="back-btn" onclick="switchPage('homePage')">← 返回主页</div>
+
+        <div class="setting-block">
+            <h3>切换特效类型</h3>
+            <div class="timeline-btn" onclick="changeEffect('dot')">黑点雨</div>
+            <div class="timeline-btn" onclick="changeEffect('code')">代码雨</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="setting-block">
+            <h3>切换背景颜色</h3>
+            <div class="timeline-btn" onclick="setBg('#000000')">纯黑</div>
+            <div class="timeline-btn" onclick="setBg('#000818')">深蓝</div>
+            <div class="timeline-btn" onclick="setBg('#100020')">深紫</div>
+            <div class="timeline-btn" onclick="setBg('#001810')">深绿</div>
+            <br><br>
+            <div class="timeline-btn" onclick="setBg('#e8edf2')">浅灰</div>
+            <div class="timeline-btn" onclick="setBg('#d7e8f8')">浅蓝</div>
+            <div class="timeline-btn" onclick="setBg('#ede4f7')">浅紫</div>
+            <div class="timeline-btn" onclick="setBg('#f8f3e6')">米白</div>
+        </div>
+
+        <div class="divider"></div>
+        <p class="copyright">当前特效：<span id="nowEffect">黑点雨</span></p>
+    </div>
+
+    <!-- 计算器页面 -->
+    <div class="page" id="calcPage">
+        <h1 class="page-title">简易计算器</h1>
+        <div class="back-btn" onclick="switchPage('homePage')">← 返回主页</div>
+        <div class="calc-box">
+            <input id="calcInput" readonly>
+            <div class="calc-grid">
+                <button onclick="calcAppend('7')">7</button>
+                <button onclick="calcAppend('8')">8</button>
+                <button onclick="calcAppend('9')">9</button>
+                <button onclick="calcAppend('/')">/</button>
+
+                <button onclick="calcAppend('4')">4</button>
+                <button onclick="calcAppend('5')">5</button>
+                <button onclick="calcAppend('6')">6</button>
+                <button onclick="calcAppend('*')">×</button>
+
+                <button onclick="calcAppend('1')">1</button>
+                <button onclick="calcAppend('2')">2</button>
+                <button onclick="calcAppend('3')">3</button>
+                <button onclick="calcAppend('-')">-</button>
+
+                <button onclick="calcAppend('0')">0</button>
+                <button onclick="calcAppend('.')">.</button>
+                <button onclick="calcClear()">C</button>
+                <button onclick="calcAppend('+')">+</button>
+
+                <button style="grid-column: span 4" onclick="calcEqual()">=</button>
+            </div>
+        </div>
+        <div class="divider"></div>
+    </div>
+
+    <!-- 猜数字页面 -->
+    <div class="page" id="guessPage">
+        <h1 class="page-title">猜数字游戏</h1>
+        <div class="back-btn" onclick="switchPage('homePage')">← 返回主页</div>
+        <div class="guess-area">
+            <p>系统随机生成 1~100 的数字</p>
+            <div style="margin:20px 0;">
+                <input id="guessInput" type="number" min="1" max="100" placeholder="输入数字">
+                <div class="timeline-btn" onclick="guessSubmit()">提交猜测</div>
+                <div class="timeline-btn" onclick="guessReset()">重新开局</div>
+            </div>
+            <div id="guessTip">准备就绪，开始猜数字！</div>
+        </div>
+        <div class="divider"></div>
+    </div>
+
+    <!-- 贪吃蛇页面【新增虚拟方向按键】 -->
+    <div class="page" id="snakePage">
+        <h1 class="page-title">贪吃蛇</h1>
+        <div class="back-btn" onclick="switchPage('homePage')">← 返回主页</div>
+        <p>电脑方向键 / 手机点击下方按钮控制</p>
+        <canvas id="snakeCanvas" width="360" height="360"></canvas>
+        <div>
+            <div class="timeline-btn" onclick="snakeStart()">开始/重启游戏</div>
+            <div class="timeline-btn" onclick="snakeStop()">暂停</div>
+        </div>
+        <!-- 虚拟方向按键 -->
+        <div class="snake-ctrl">
+            <button class="btn-up" onclick="setDir('up')">↑</button>
+            <button class="btn-left" onclick="setDir('left')">←</button>
+            <button class="btn-right" onclick="setDir('right')">→</button>
+            <button class="btn-down" onclick="setDir('down')">↓</button>
+        </div>
+        <div class="divider"></div>
+    </div>
+
+</div>
+
+<script>
+// ===================== 实时时钟函数 =====================
+function updateTime(){
+    const now = new Date();
+    const weekArr = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
+    const Y = now.getFullYear();
+    const M = String(now.getMonth()+1).padStart(2,'0');
+    const D = String(now.getDate()).padStart(2,'0');
+    const h = String(now.getHours()).padStart(2,'0');
+    const m = String(now.getMinutes()).padStart(2,'0');
+    const s = String(now.getSeconds()).padStart(2,'0');
+    const week = weekArr[now.getDay()];
+    document.getElementById("realTime").innerText = `${Y}年${M}月${D}日 ${week} ${h}:${m}:${s}`;
+}
+updateTime();
+setInterval(updateTime,1000);
+
+// ===================== 全局变量 =====================
+const canvas = document.getElementById("effectCanvas");
+const ctx = canvas.getContext("2d");
+let animationId = null;
+let effectType = "dot";
+const lightColorList = ['#e8edf2','#d7e8f8','#ede4f7','#f8f3e6'];
+let isLightMode = false;
+
+// 窗口自适应
+function resizeCanvas(){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+
+// ===================== 页面切换 =====================
+function switchPage(pageId) {
+    document.querySelectorAll('.page').forEach(p => {
+        p.classList.remove('active');
+    });
+    setTimeout(() => {
+        document.getElementById(pageId).classList.add('active');
+        if (pageId === "eggPage") {
+            runEggAnimation();
+        }
+        if(pageId === "snakePage"){
+            initSnakeCanvas();
+        }
+    }, 60);
+}
+
+// 彩蛋文字动画
+function runEggAnimation() {
+    const lines = document.querySelectorAll("#eggPage .egg-line");
+    lines.forEach(line => line.style.opacity = 0);
+    let delay = 0;
+    lines.forEach(line => {
+        setTimeout(() => {
+            line.style.opacity = 1;
+        }, delay);
+        delay += 800;
+    });
+}
+
+// ===================== 抽签功能 =====================
+const lotList = [
+    "【上上签】万事顺遂，所愿皆所得，前路坦途。",
+    "【上上签】机遇将至，把握当下，好事将近。",
+    "【上吉签】心态平和，难题慢慢迎刃而解。",
+    "【上吉签】贵人相助，付出终将收获回报。",
+    "【中吉签】稳步前行，不宜急躁，厚积薄发。",
+    "【中吉签】小有波折，调整方向即可顺利。",
+    "【中签】顺其自然，不必强求，静待时机。",
+    "【中下签】近期谨慎行事，减少冲动决定。",
+    "【下签】低谷只是暂时，沉淀之后迎来转机。"
+];
+function startLot(){
+    const textDom = document.getElementById("lotText");
+    textDom.innerText = "抽签中……";
+    setTimeout(()=>{
+        const rand = Math.floor(Math.random() * lotList.length);
+        textDom.innerText = lotList[rand];
+    },1000);
+}
+
+// ===================== 背景颜色 + 深浅自适应文字 =====================
+function setBg(color){
+    document.body.style.backgroundColor = color;
+    if(lightColorList.includes(color)){
+        document.body.style.color = "#111111";
+        isLightMode = true;
+    }else{
+        document.body.style.color = "#ffffff";
+        isLightMode = false;
+    }
+}
+
+// ===================== 特效切换 =====================
+function changeEffect(type){
+    effectType = type;
+    cancelAnimationFrame(animationId);
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    if(type === "dot"){
+        document.getElementById("nowEffect").innerText = "黑点雨";
+        runDotRain();
+    }else if(type === "code"){
+        document.getElementById("nowEffect").innerText = "代码雨";
+        runCodeRain();
+    }
+}
+
+// 黑点雨【带拖尾 + 动态同步背景】
+let dotArr = [];
+class Dot{
+    reset(){
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * -canvas.height;
+        this.radius = Math.random() * 1.8 + 0.4;
+        this.speed = Math.random() * 2 + 1;
+        this.opacity = Math.random() * 0.6 + 0.2;
+    }
+    constructor(){ this.reset(); }
+    update(){
+        this.y += this.speed;
+        if(this.y > canvas.height) this.reset();
+    }
+    draw(){
+        ctx.beginPath();
+        ctx.arc(this.x,this.y,this.radius,0,Math.PI*2);
+        if(isLightMode){
+            ctx.fillStyle = `rgba(0,0,0,${this.opacity})`;
+        }else{
+            ctx.fillStyle = `rgba(255,255,255,${this.opacity})`;
+        }
+        ctx.fill();
+    }
+}
+function initDot(){
+    dotArr = [];
+    for(let i=0;i<120;i++) dotArr.push(new Dot());
+}
+function runDotRain(){
+    initDot();
+    function loop(){
+        // 实时读取body背景色，生成半透明遮罩用于拖尾
+        const bgColor = getComputedStyle(document.body).backgroundColor;
+        ctx.fillStyle = bgColor.replace("rgb","rgba").replace(")",",0.08)");
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        dotArr.forEach(d=>{d.update();d.draw();});
+        animationId = requestAnimationFrame(loop);
+    }
+    loop();
+}
+
+// 代码雨【带拖尾 + 动态同步背景】
+let codeArr = [];
+const codeStr = "01ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+class CodeDrop{
+    constructor(){
+        this.x = Math.random()*canvas.width;
+        this.y = Math.random()*-200;
+        this.speed = Math.random()*3+2;
+        this.size = Math.floor(Math.random()*12)+12;
+    }
+    update(){
+        this.y += this.speed;
+        if(this.y > canvas.height){
+            this.y = -200;
+            this.x = Math.random()*canvas.width;
+        }
+    }
+    draw(){
+        const char = codeStr[Math.floor(Math.random()*codeStr.length)];
+        ctx.font = this.size+"px Consolas";
+        if(isLightMode){
+            ctx.fillStyle="#002200";
+        }else{
+            ctx.fillStyle="#0f0";
+        }
+        ctx.fillText(char,this.x,this.y);
+    }
+}
+function initCode(){
+    codeArr = [];
+    for(let i=0;i<35;i++) codeArr.push(new CodeDrop());
+}
+function runCodeRain(){
+    initCode();
+    function loop(){
+        // 实时读取当前背景色，动态生成拖尾遮罩
+        const bgColor = getComputedStyle(document.body).backgroundColor;
+        ctx.fillStyle = bgColor.replace("rgb","rgba").replace(")",",0.07)");
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        codeArr.forEach(c=>{c.update();c.draw();});
+        animationId = requestAnimationFrame(loop);
+    }
+    loop();
+}
+changeEffect("dot");
+
+// ===================== 计算器 =====================
+function calcAppend(s){
+    const input = document.getElementById("calcInput");
+    let val = input.value;
+    if(s === "×") s = "*";
+    input.value = val + s;
+}
+function calcClear(){
+    document.getElementById("calcInput").value = "";
+}
+function calcEqual(){
+    const input = document.getElementById("calcInput");
+    try{
+        let res = eval(input.value);
+        input.value = res;
+    }catch(e){
+        input.value = "错误";
+    }
+}
+
+// ===================== 猜数字 =====================
+let targetNum = 0;
+function guessReset(){
+    targetNum = Math.floor(Math.random()*100)+1;
+    document.getElementById("guessTip").innerText = "新游戏！输入1~100数字";
+    document.getElementById("guessInput").value = "";
+}
+function guessSubmit(){
+    const val = parseInt(document.getElementById("guessInput").value);
+    const tipDom = document.getElementById("guessTip");
+    if(isNaN(val)){
+        tipDom.innerText = "请输入有效数字";
+        return;
+    }
+    if(val < targetNum){
+        tipDom.innerText = "太小了！";
+    }else if(val > targetNum){
+        tipDom.innerText = "太大了！";
+    }else{
+        tipDom.innerText = "恭喜猜对！";
+    }
+}
+guessReset();
+
+// ===================== 贪吃蛇 =====================
+let snakeCanvas, snakeCtx;
+let snake;
+let food;
+let dir;
+let nextDir;
+let snakeTimer;
+const block = 18;
+
+function initSnakeCanvas(){
+    snakeCanvas = document.getElementById("snakeCanvas");
+    snakeCtx = snakeCanvas.getContext("2d");
+}
+function setDir(d){
+    if(d === "up" && dir !== "down") nextDir = "up";
+    if(d === "down" && dir !== "up") nextDir = "down";
+    if(d === "left" && dir !== "right") nextDir = "left";
+    if(d === "right" && dir !== "left") nextDir = "right";
+}
+function snakeStart(){
+    clearInterval(snakeTimer);
+    snake = [{x:5*block,y:5*block}];
+    dir = "right";
+    nextDir = "right";
+    createFood();
+    snakeTimer = setInterval(snakeLoop,120);
+}
+function snakeStop(){
+    clearInterval(snakeTimer);
+}
+function createFood(){
+    food = {
+        x:Math.floor(Math.random()*(snakeCanvas.width/block))*block,
+        y:Math.floor(Math.random()*(snakeCanvas.height/block))*block
+    }
+}
+function snakeLoop(){
+    dir = nextDir;
+    let head = {...snake[0]};
+    if(dir === "up") head.y -= block;
+    if(dir === "down") head.y += block;
+    if(dir === "left") head.x -= block;
+    if(dir === "right") head.x += block;
+
+    if(head.x<0||head.y<0||head.x>=snakeCanvas.width||head.y>=snakeCanvas.height){
+        snakeStop();
+        snakeCtx.clearRect(0,0,snakeCanvas.width,snakeCanvas.height);
+        snakeCtx.font="22px Consolas";
+        snakeCtx.fillText("游戏结束",110,180);
+        return;
+    }
+    for(let seg of snake){
+        if(seg.x === head.x && seg.y === head.y){
+            snakeStop();
+            snakeCtx.clearRect(0,0,snakeCanvas.width,snakeCanvas.height);
+            snakeCtx.font="22px Consolas";
+            snakeCtx.fillText("游戏结束",110,180);
+            return;
+        }
+    }
+
+    snake.unshift(head);
+    if(head.x === food.x && head.y === food.y){
+        createFood();
+    }else{
+        snake.pop();
+    }
+
+    snakeCtx.clearRect(0,0,snakeCanvas.width,snakeCanvas.height);
+    snakeCtx.fillStyle="#0f0";
+    for(let s of snake){
+        snakeCtx.fillRect(s.x,s.y,block-1,block-1);
+    }
+    snakeCtx.fillStyle="#f33";
+    snakeCtx.fillRect(food.x,food.y,block-1,block-1);
+}
+window.addEventListener("keydown",e=>{
+    if(!snakeCanvas) return;
+    if(e.key === "ArrowUp") setDir("up");
+    if(e.key === "ArrowDown") setDir("down");
+    if(e.key === "ArrowLeft") setDir("left");
+    if(e.key === "ArrowRight") setDir("right");
+})
+</script>
+</body>
+</html>
