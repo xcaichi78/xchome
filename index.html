@@ -48,6 +48,7 @@
             border: 2px solid #fff;
             box-shadow: 0 0 18px rgba(255,255,255,0.35);
             object-fit: cover;
+            cursor: pointer;
         }
 
         .username {
@@ -124,6 +125,21 @@
             font-size: 16px;
             opacity: 0.7;
         }
+        /* 特别鸣谢样式 */
+        .thanks-area{
+            margin-top:30px;
+        }
+        .github-icon{
+            width:48px;
+            height:48px;
+            fill:currentColor;
+            opacity:0.65;
+            transition:0.2s;
+        }
+        .github-icon:hover{
+            opacity:1;
+            transform:scale(1.1);
+        }
 
         .page {
             opacity: 0;
@@ -164,26 +180,6 @@
         }
         .time {
             font-weight: bold;
-        }
-
-        .circle-mini-btn {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            border: 1px solid currentColor;
-            background: rgba(128,128,128,0.08);
-            color: inherit;
-            font-size: 13px;
-            cursor: pointer;
-            opacity: 0.35;
-            transition: 0.25s;
-            z-index: 999;
-        }
-        .circle-mini-btn:hover {
-            opacity: 0.9;
         }
 
         .choice-btn {
@@ -306,14 +302,12 @@
 <body>
 <canvas id="effectCanvas"></canvas>
 
-<button class="circle-mini-btn" onclick="switchPage('eggSelectPage')">·</button>
-
 <div class="wrap">
     <!-- 主页 -->
     <div class="page active" id="homePage">
-        <img class="avatar" src="avatar.png" alt="头像">
+        <img class="avatar" src="avatar.png" alt="头像" onclick="avatarClickTrigger()">
         <h1 class="username">小宸</h1>
-        <p class="intro-text">一个俗人</p>
+        <p class="intro-text">爱吃78的人</p>
         <!-- 实时时间 -->
         <p class="time-text" id="realTime"></p>
 
@@ -329,36 +323,34 @@
         <h3 class="section-title">我的主页</h3>
         <div class="link-item">
             <a href="https://b23.tv/mQEpn8U">▶ B站主页</a>
-            <a href="https://v.kuaishou.com/KzN4sb42">▶ 快手主页</a>
+            <a href="#">▶ 快手主页</a>
+        </div>
+
+        <!-- 特别鸣谢分区（内部仅图标+GitHub文字，无链接） -->
+        <h3 class="section-title">特别鸣谢</h3>
+        <div class="thanks-area" style="display:flex;align-items:center;justify-content:center;gap:12px;">
+            <svg class="github-icon" viewBox="0 0 24 24">
+                <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+            </svg>
+            <span style="font-size:20px;opacity:0.7;">GitHub</span>
         </div>
 
         <p class="footer-text">// SYSTEM ONLINE | SPACE //</p>
         <p class="copyright">@2026 小宸</p>
     </div>
 
-    <!-- 时间线 -->
+    <!-- 时间线【已修改】 -->
     <div class="page" id="timelinePage">
         <h1 class="page-title">TIME LINE 时间线</h1>
         <div class="back-btn" onclick="switchPage('homePage')">← 返回主页</div>
 
         <div class="timeline-item">
-            <span class="time">[2026/07/29]</span> 搭建个人主页
+            <span class="time">[2026.07]</span> 搭建个人主页
         </div>
         <div class="timeline-item">
-            <span class="time">[2026/07/30]</span> 将网站部署到github
+            <span class="time">[2026.07]</span> 将网站部署至GitHub Pages
         </div>
 
-        <div class="divider"></div>
-        <p class="copyright">@2026 小宸</p>
-    </div>
-
-    <!-- 彩蛋选择 -->
-    <div class="page" id="eggSelectPage">
-        <h2 style="font-size:26px;margin:40px 0;">要看彩蛋吗？</h2>
-        <div>
-            <div class="choice-btn" onclick="switchPage('eggPage')">要看</div>
-            <div class="choice-btn" onclick="switchPage('homePage')">不要</div>
-        </div>
         <div class="divider"></div>
         <p class="copyright">@2026 小宸</p>
     </div>
@@ -387,7 +379,7 @@
         <p class="copyright">抽签仅供娱乐</p>
     </div>
 
-    <!-- 特效设置页面【新增静态点阵、无特效按钮】 -->
+    <!-- 特效设置页面 -->
     <div class="page" id="effectSetPage">
         <h1 class="page-title">特效控制面板</h1>
         <div class="back-btn" onclick="switchPage('homePage')">← 返回主页</div>
@@ -468,7 +460,7 @@
         <div class="divider"></div>
     </div>
 
-    <!-- 贪吃蛇页面【新增虚拟方向按键】 -->
+    <!-- 贪吃蛇页面 -->
     <div class="page" id="snakePage">
         <h1 class="page-title">贪吃蛇</h1>
         <div class="back-btn" onclick="switchPage('homePage')">← 返回主页</div>
@@ -491,6 +483,25 @@
 </div>
 
 <script>
+// ===================== 头像点击彩蛋触发 =====================
+let avatarClickCount = 0;
+let avatarClickTimer = null;
+const NEED_CLICK_NUM = 15;
+const CLICK_TIMEOUT = 1200; // 停顿1.2秒重置计数
+
+function avatarClickTrigger() {
+    avatarClickCount++;
+    clearTimeout(avatarClickTimer);
+    avatarClickTimer = setTimeout(() => {
+        avatarClickCount = 0;
+    }, CLICK_TIMEOUT);
+
+    if (avatarClickCount >= NEED_CLICK_NUM) {
+        avatarClickCount = 0;
+        switchPage('eggPage');
+    }
+}
+
 // ===================== 实时时钟函数 =====================
 function updateTime(){
     const now = new Date();
