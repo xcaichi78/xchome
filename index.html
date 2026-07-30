@@ -5,15 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>小宸 | Space</title>
     <style>
+        /* 修复版自定义字体 关键配置 */
+        @font-face {
+            font-family: "KuaileFont";
+            src: url("kuaile.ttf") format("truetype");
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            /* !important 强制所有元素使用该字体，杜绝局部覆盖失效 */
+            font-family: "KuaileFont", "Consolas", monospace !important;
         }
 
         body {
             background-color: #000000;
-            font-family: "Consolas", monospace;
             color: #ffffff;
             overflow-x: hidden;
             position: relative;
@@ -63,7 +73,6 @@
             opacity: 0.85;
             line-height: 1.7;
         }
-        /* 实时时间样式 */
         .time-text{
             margin-top:14px;
             font-size:17px;
@@ -125,7 +134,6 @@
             font-size: 16px;
             opacity: 0.7;
         }
-        /* 特别鸣谢样式 */
         .thanks-area{
             margin-top:30px;
         }
@@ -214,7 +222,7 @@
             padding:12px 32px;
         }
 
-        /* ===== 计算器样式 ===== */
+        /* 计算器样式 */
         .calc-box{
             max-width:320px;
             margin:20px auto;
@@ -246,7 +254,7 @@
             background:rgba(128,128,128,0.15);
         }
 
-        /* ===== 猜数字 ===== */
+        /* 猜数字 */
         .guess-area{
             margin:30px auto;
         }
@@ -264,13 +272,12 @@
             font-size:20px;
         }
 
-        /* ===== 贪吃蛇 ===== */
+        /* 贪吃蛇 */
         #snakeCanvas{
             border:1px solid currentColor;
             background:transparent;
             margin:15px auto;
         }
-        /* 虚拟方向按键布局 */
         .snake-ctrl{
             margin:15px auto;
             max-width:220px;
@@ -308,7 +315,6 @@
         <img class="avatar" src="avatar.png" alt="头像" onclick="avatarClickTrigger()">
         <h1 class="username">小宸</h1>
         <p class="intro-text">爱吃78的人</p>
-        <!-- 实时时间 -->
         <p class="time-text" id="realTime"></p>
 
         <div class="divider"></div>
@@ -326,7 +332,6 @@
             <a href="#">▶ 快手主页</a>
         </div>
 
-        <!-- 特别鸣谢分区（内部仅图标+GitHub文字，无链接） -->
         <h3 class="section-title">特别鸣谢</h3>
         <div class="thanks-area" style="display:flex;align-items:center;justify-content:center;gap:12px;">
             <svg class="github-icon" viewBox="0 0 24 24">
@@ -339,7 +344,7 @@
         <p class="copyright">@2026 小宸</p>
     </div>
 
-    <!-- 时间线【已修改】 -->
+    <!-- 时间线 -->
     <div class="page" id="timelinePage">
         <h1 class="page-title">TIME LINE 时间线</h1>
         <div class="back-btn" onclick="switchPage('homePage')">← 返回主页</div>
@@ -470,7 +475,6 @@
             <div class="timeline-btn" onclick="snakeStart()">开始/重启游戏</div>
             <div class="timeline-btn" onclick="snakeStop()">暂停</div>
         </div>
-        <!-- 虚拟方向按键 -->
         <div class="snake-ctrl">
             <button class="btn-up" onclick="setDir('up')">↑</button>
             <button class="btn-left" onclick="setDir('left')">←</button>
@@ -483,11 +487,11 @@
 </div>
 
 <script>
-// ===================== 头像点击彩蛋触发 =====================
+// 头像点击彩蛋触发
 let avatarClickCount = 0;
 let avatarClickTimer = null;
 const NEED_CLICK_NUM = 15;
-const CLICK_TIMEOUT = 1200; // 停顿1.2秒重置计数
+const CLICK_TIMEOUT = 1200;
 
 function avatarClickTrigger() {
     avatarClickCount++;
@@ -502,7 +506,7 @@ function avatarClickTrigger() {
     }
 }
 
-// ===================== 实时时钟函数 =====================
+// 实时时钟
 function updateTime(){
     const now = new Date();
     const weekArr = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
@@ -518,18 +522,15 @@ function updateTime(){
 updateTime();
 setInterval(updateTime,1000);
 
-// ===================== 全局变量 =====================
+// 全局变量
 const canvas = document.getElementById("effectCanvas");
 const ctx = canvas.getContext("2d");
 let animationId = null;
 let effectType = "dot";
 const lightColorList = ['#e8edf2','#d7e8f8','#ede4f7','#f8f3e6'];
 let isLightMode = false;
-
-//静态点阵数据
 let staticDots = [];
 
-// 窗口自适应
 function resizeCanvas(){
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
@@ -537,7 +538,7 @@ function resizeCanvas(){
 resizeCanvas();
 window.addEventListener("resize", resizeCanvas);
 
-// ===================== 页面切换 =====================
+// 页面切换
 function switchPage(pageId) {
     document.querySelectorAll('.page').forEach(p => {
         p.classList.remove('active');
@@ -553,7 +554,6 @@ function switchPage(pageId) {
     }, 60);
 }
 
-// 彩蛋文字动画
 function runEggAnimation() {
     const lines = document.querySelectorAll("#eggPage .egg-line");
     lines.forEach(line => line.style.opacity = 0);
@@ -566,7 +566,7 @@ function runEggAnimation() {
     });
 }
 
-// ===================== 抽签功能 =====================
+// 抽签
 const lotList = [
     "【上上签】万事顺遂，所愿皆所得，前路坦途。",
     "【上上签】机遇将至，把握当下，好事将近。",
@@ -587,7 +587,7 @@ function startLot(){
     },1000);
 }
 
-// ===================== 背景颜色 + 深浅自适应文字 =====================
+// 背景颜色切换
 function setBg(color){
     document.body.style.backgroundColor = color;
     if(lightColorList.includes(color)){
@@ -600,7 +600,7 @@ function setBg(color){
     changeEffect(effectType);
 }
 
-// ===================== 特效切换 =====================
+// 特效切换
 function changeEffect(type){
     effectType = type;
     cancelAnimationFrame(animationId);
@@ -621,7 +621,6 @@ function changeEffect(type){
     }
 }
 
-//静态点阵初始化
 function initStaticDots() {
     staticDots = [];
     const count = 80;
@@ -634,26 +633,18 @@ function initStaticDots() {
         });
     }
 }
-//渲染静态点阵
 function drawStaticDots() {
     const bgColor = getComputedStyle(document.body).backgroundColor;
     ctx.fillStyle = bgColor.replace("rgb", "rgba").replace(")", ",0.10)");
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-
     staticDots.forEach(dot => {
         ctx.beginPath();
         ctx.arc(dot.x, dot.y, dot.radius, 0, Math.PI * 2);
-        if (isLightMode) {
-            ctx.fillStyle = `rgba(0,0,0,${dot.opacity})`;
-        } else {
-            ctx.fillStyle = `rgba(255,255,255,${dot.opacity})`;
-        }
+        ctx.fillStyle = isLightMode ? `rgba(0,0,0,${dot.opacity})` : `rgba(255,255,255,${dot.opacity})`;
         ctx.fill();
     });
-
     animationId = requestAnimationFrame(drawStaticDots);
 }
-//无特效模式
 function runNoEffect() {
     function loop() {
         const bgColor = getComputedStyle(document.body).backgroundColor;
@@ -664,7 +655,7 @@ function runNoEffect() {
     loop();
 }
 
-// 黑点雨【带拖尾 + 动态同步背景】
+// 黑点雨
 let dotArr = [];
 class Dot{
     reset(){
@@ -682,11 +673,7 @@ class Dot{
     draw(){
         ctx.beginPath();
         ctx.arc(this.x,this.y,this.radius,0,Math.PI*2);
-        if(isLightMode){
-            ctx.fillStyle = `rgba(0,0,0,${this.opacity})`;
-        }else{
-            ctx.fillStyle = `rgba(255,255,255,${this.opacity})`;
-        }
+        ctx.fillStyle = isLightMode ? `rgba(0,0,0,${this.opacity})` : `rgba(255,255,255,${this.opacity})`;
         ctx.fill();
     }
 }
@@ -697,7 +684,6 @@ function initDot(){
 function runDotRain(){
     initDot();
     function loop(){
-        // 实时读取body背景色，生成半透明遮罩用于拖尾
         const bgColor = getComputedStyle(document.body).backgroundColor;
         ctx.fillStyle = bgColor.replace("rgb","rgba").replace(")",",0.08)");
         ctx.fillRect(0,0,canvas.width,canvas.height);
@@ -707,7 +693,7 @@ function runDotRain(){
     loop();
 }
 
-// 代码雨【带拖尾 + 动态同步背景】
+// 代码雨
 let codeArr = [];
 const codeStr = "01ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 class CodeDrop{
@@ -727,11 +713,7 @@ class CodeDrop{
     draw(){
         const char = codeStr[Math.floor(Math.random()*codeStr.length)];
         ctx.font = this.size+"px Consolas";
-        if(isLightMode){
-            ctx.fillStyle="#002200";
-        }else{
-            ctx.fillStyle="#0f0";
-        }
+        ctx.fillStyle = isLightMode ? "#002200" : "#0f0";
         ctx.fillText(char,this.x,this.y);
     }
 }
@@ -742,7 +724,6 @@ function initCode(){
 function runCodeRain(){
     initCode();
     function loop(){
-        // 实时读取当前背景色，动态生成拖尾遮罩
         const bgColor = getComputedStyle(document.body).backgroundColor;
         ctx.fillStyle = bgColor.replace("rgb","rgba").replace(")",",0.07)");
         ctx.fillRect(0,0,canvas.width,canvas.height);
@@ -753,7 +734,7 @@ function runCodeRain(){
 }
 changeEffect("dot");
 
-// ===================== 计算器 =====================
+// 计算器
 function calcAppend(s){
     const input = document.getElementById("calcInput");
     let val = input.value;
@@ -773,7 +754,7 @@ function calcEqual(){
     }
 }
 
-// ===================== 猜数字 =====================
+// 猜数字
 let targetNum = 0;
 function guessReset(){
     targetNum = Math.floor(Math.random()*100)+1;
@@ -797,7 +778,7 @@ function guessSubmit(){
 }
 guessReset();
 
-// ===================== 贪吃蛇 =====================
+// 贪吃蛇
 let snakeCanvas, snakeCtx;
 let snake;
 let food;
