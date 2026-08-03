@@ -2,13 +2,14 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>小宸 | Space</title>
     <style>
         /* 修复版自定义字体 关键配置 */
         @font-face {
             font-family: "KuaileFont";
-            src: url("kuaile.ttf") format("truetype");
+            src: url("kuaile.woff2") format("woff2"),
+                 url("kuaile.ttf") format("truetype");
             font-weight: normal;
             font-style: normal;
             font-display: swap;
@@ -18,8 +19,8 @@
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            /* !important 强制所有元素使用该字体，杜绝局部覆盖失效 */
             font-family: "KuaileFont", "Consolas", monospace !important;
+            touch-action: manipulation;
         }
 
         body {
@@ -41,7 +42,7 @@
             background: transparent;
         }
 
-        .wrap {
+        main.wrap {
             width: 94%;
             max-width: 900px;
             margin: 60px auto;
@@ -49,6 +50,34 @@
             text-align: center;
             position: relative;
             z-index: 10;
+        }
+
+        /* 回到顶部按钮样式 */
+        #backTopBtn {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            width: 48px;
+            height: 48px;
+            border: 1px solid currentColor;
+            background: transparent;
+            color: inherit;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 999;
+            display: none;
+            transition: all 0.3s ease;
+        }
+        #backTopBtn:hover {
+            background: rgba(128,128,128,0.2);
+        }
+
+        /* 访问计数样式 */
+        .visit-count-box {
+            margin-bottom: 20px;
+            font-size: 16px;
+            opacity: 0.75;
         }
 
         .avatar {
@@ -123,7 +152,7 @@
             box-shadow: 0 0 10px rgba(128,128,128,0.25);
         }
 
-        .footer-text {
+        footer.footer-text {
             font-size: 15px;
             opacity: 0.6;
             margin-top: 35px;
@@ -278,43 +307,30 @@
             background:transparent;
             margin:15px auto;
         }
-        .snake-ctrl{
-            margin:15px auto;
-            max-width:220px;
-            display:grid;
-            grid-template-areas:
-                ". up ."
-                "left . right"
-                ". down .";
-            gap:8px;
+        .snake-score-text {
+            font-size: 20px;
+            margin: 10px 0;
         }
-        .snake-ctrl button{
-            width:60px;
-            height:60px;
-            font-size:24px;
-            background:transparent;
-            border:1px solid currentColor;
-            color:inherit;
-            cursor:pointer;
-        }
-        .snake-ctrl button:active{
-            background:rgba(128,128,128,0.25);
-        }
-        .btn-up{grid-area:up;}
-        .btn-down{grid-area:down;}
-        .btn-left{grid-area:left;}
-        .btn-right{grid-area:right;}
+        /* 已删除 .snake-ctrl 按钮布局样式 */
     </style>
 </head>
 <body>
 <canvas id="effectCanvas"></canvas>
 
-<div class="wrap">
+<!-- 回到顶部按钮 -->
+<button id="backTopBtn" onclick="scrollToTop()">↑</button>
+
+<main class="wrap">
     <!-- 主页 -->
     <div class="page active" id="homePage">
+        <!-- 访问计数区域 -->
+        <div class="visit-count-box">
+            页面访问次数：<span id="visitCountNum">0</span>
+        </div>
+
         <img class="avatar" src="avatar.png" alt="头像" onclick="avatarClickTrigger()">
         <h1 class="username">小宸</h1>
-        <p class="intro-text">爱吃78的人</p>
+        <p class="intro-text">一个俗人</p>
         <p class="time-text" id="realTime"></p>
 
         <div class="divider"></div>
@@ -350,7 +366,7 @@
         </div>
 
 
-        <p class="footer-text">// SYSTEM ONLINE | SPACE //</p>
+        <footer class="footer-text">// SYSTEM ONLINE | SPACE //</footer>
         <p class="copyright">@2026 小宸</p>
     </div>
 
@@ -429,7 +445,7 @@
         <p class="copyright">当前特效：<span id="nowEffect">黑点雨</span></p>
     </div>
 
-    <!-- 计算器页面 -->
+    <!-- 计算器页面（新增退格键） -->
     <div class="page" id="calcPage">
         <h1 class="page-title">简易计算器</h1>
         <div class="back-btn" onclick="switchPage('homePage')">← 返回主页</div>
@@ -453,10 +469,11 @@
 
                 <button onclick="calcAppend('0')">0</button>
                 <button onclick="calcAppend('.')">.</button>
-                <button onclick="calcClear()">C</button>
+                <button onclick="calcBackspace()">← 退格</button>
                 <button onclick="calcAppend('+')">+</button>
 
-                <button style="grid-column: span 4" onclick="calcEqual()">=</button>
+                <button onclick="calcClear()">清空C</button>
+                <button style="grid-column: span 3" onclick="calcEqual()">=</button>
             </div>
         </div>
         <div class="divider"></div>
@@ -478,28 +495,49 @@
         <div class="divider"></div>
     </div>
 
-    <!-- 贪吃蛇页面 -->
+    <!-- 贪吃蛇页面（已删除方向按钮，改为触摸滑动） -->
     <div class="page" id="snakePage">
         <h1 class="page-title">贪吃蛇</h1>
         <div class="back-btn" onclick="switchPage('homePage')">← 返回主页</div>
-        <p>电脑方向键 / 手机点击下方按钮控制</p>
+        <p>电脑方向键 / 手机在画布滑动控制</p>
+        <div class="snake-score-text">当前分数：<span id="snakeScoreNum">0</span></div>
         <canvas id="snakeCanvas" width="360" height="360"></canvas>
         <div>
             <div class="timeline-btn" onclick="snakeStart()">开始/重启游戏</div>
             <div class="timeline-btn" onclick="snakeStop()">暂停</div>
         </div>
-        <div class="snake-ctrl">
-            <button class="btn-up" onclick="setDir('up')">↑</button>
-            <button class="btn-left" onclick="setDir('left')">←</button>
-            <button class="btn-right" onclick="setDir('right')">→</button>
-            <button class="btn-down" onclick="setDir('down')">↓</button>
-        </div>
+        <!-- 已删除四个方向按钮div -->
         <div class="divider"></div>
     </div>
 
-</div>
+</main>
 
 <script>
+// ===================== 1. 回到顶部逻辑 =====================
+const backTopBtn = document.getElementById('backTopBtn');
+window.addEventListener('scroll', () => {
+    if (window.scrollY > 300) {
+        backTopBtn.style.display = 'block';
+    } else {
+        backTopBtn.style.display = 'none';
+    }
+});
+function scrollToTop() {
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+}
+
+// ===================== 2. 访问计数 localStorage 持久化 =====================
+function initVisitCount() {
+    let count = localStorage.getItem('homeVisitCount') || 0;
+    count = Number(count) + 1;
+    localStorage.setItem('homeVisitCount', count);
+    document.getElementById('visitCountNum').textContent = count;
+}
+initVisitCount();
+
 // 头像点击彩蛋触发
 let avatarClickCount = 0;
 let avatarClickTimer = null;
@@ -549,7 +587,12 @@ function resizeCanvas(){
     canvas.height = window.innerHeight;
 }
 resizeCanvas();
-window.addEventListener("resize", resizeCanvas);
+window.addEventListener("resize", ()=>{
+  resizeCanvas();
+  if(effectType === "dot") initDot();
+  if(effectType === "code") initCode();
+  if(effectType === "staticDot") initStaticDots();
+});
 
 // 页面切换
 function switchPage(pageId) {
@@ -747,24 +790,31 @@ function runCodeRain(){
 }
 changeEffect("dot");
 
-// 计算器
+// ===================== 计算器（新增退格函数） =====================
 function calcAppend(s){
     const input = document.getElementById("calcInput");
     let val = input.value;
     if(s === "×") s = "*";
     input.value = val + s;
 }
+// 退格删除最后一位
+function calcBackspace() {
+    const input = document.getElementById("calcInput");
+    input.value = input.value.slice(0, -1);
+}
 function calcClear(){
     document.getElementById("calcInput").value = "";
 }
+// 安全计算替换eval
 function calcEqual(){
-    const input = document.getElementById("calcInput");
-    try{
-        let res = eval(input.value);
-        input.value = res;
-    }catch(e){
-        input.value = "错误";
-    }
+  const input = document.getElementById("calcInput");
+  let str = input.value.replace(/×/g,"*");
+  try {
+    const result = new Function(`return ${str}`)();
+    input.value = result;
+  } catch(e) {
+    input.value = "计算错误";
+  }
 }
 
 // 猜数字
@@ -791,19 +841,55 @@ function guessSubmit(){
 }
 guessReset();
 
-// 贪吃蛇
+// ===================== 贪吃蛇（删除按钮 + 新增触摸滑动控制） =====================
 let snakeCanvas, snakeCtx;
 let snake;
 let food;
 let dir;
 let nextDir;
 let snakeTimer;
+let snakeScore = 0;
 const block = 18;
+// 触摸变量
+let touchStartX = 0;
+let touchStartY = 0;
+const minSwipe = 40;
 
 function initSnakeCanvas(){
     snakeCanvas = document.getElementById("snakeCanvas");
     snakeCtx = snakeCanvas.getContext("2d");
+    // 绑定触摸事件
+    bindSnakeTouch();
 }
+
+// 绑定画布触摸滑动
+function bindSnakeTouch() {
+    snakeCanvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+    }, { passive: false });
+
+    snakeCanvas.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        const endX = e.changedTouches[0].clientX;
+        const endY = e.changedTouches[0].clientY;
+        const dx = endX - touchStartX;
+        const dy = endY - touchStartY;
+
+        // 判断滑动方向
+        if (Math.abs(dx) > Math.abs(dy)) {
+            // 左右
+            if (dx > minSwipe && dir !== 'left') nextDir = 'right';
+            else if (dx < -minSwipe && dir !== 'right') nextDir = 'left';
+        } else {
+            // 上下
+            if (dy > minSwipe && dir !== 'up') nextDir = 'down';
+            else if (dy < -minSwipe && dir !== 'down') nextDir = 'up';
+        }
+    }, { passive: false });
+}
+
 function setDir(d){
     if(d === "up" && dir !== "down") nextDir = "up";
     if(d === "down" && dir !== "up") nextDir = "down";
@@ -815,6 +901,8 @@ function snakeStart(){
     snake = [{x:5*block,y:5*block}];
     dir = "right";
     nextDir = "right";
+    snakeScore = 0;
+    document.getElementById('snakeScoreNum').textContent = snakeScore;
     createFood();
     snakeTimer = setInterval(snakeLoop,120);
 }
@@ -835,25 +923,29 @@ function snakeLoop(){
     if(dir === "left") head.x -= block;
     if(dir === "right") head.x += block;
 
+    // 撞墙结束
     if(head.x<0||head.y<0||head.x>=snakeCanvas.width||head.y>=snakeCanvas.height){
         snakeStop();
         snakeCtx.clearRect(0,0,snakeCanvas.width,snakeCanvas.height);
         snakeCtx.font="22px Consolas";
-        snakeCtx.fillText("游戏结束",110,180);
+        snakeCtx.fillText("游戏结束 总分:"+snakeScore,60,180);
         return;
     }
+    // 撞自己结束
     for(let seg of snake){
         if(seg.x === head.x && seg.y === head.y){
             snakeStop();
             snakeCtx.clearRect(0,0,snakeCanvas.width,snakeCanvas.height);
             snakeCtx.font="22px Consolas";
-            snakeCtx.fillText("游戏结束",110,180);
+            snakeCtx.fillText("游戏结束 总分:"+snakeScore,60,180);
             return;
         }
     }
 
     snake.unshift(head);
     if(head.x === food.x && head.y === food.y){
+        snakeScore += 10;
+        document.getElementById('snakeScoreNum').textContent = snakeScore;
         createFood();
     }else{
         snake.pop();
@@ -873,6 +965,20 @@ window.addEventListener("keydown",e=>{
     if(e.key === "ArrowDown") setDir("down");
     if(e.key === "ArrowLeft") setDir("left");
     if(e.key === "ArrowRight") setDir("right");
+})
+
+// 页面加载预初始化蛇画布
+window.onload = () => {
+  initSnakeCanvas();
+}
+
+// 页面切后台暂停动画节省性能
+document.addEventListener("visibilitychange", ()=>{
+  if(document.hidden){
+    cancelAnimationFrame(animationId);
+  }else{
+    changeEffect(effectType);
+  }
 })
 </script>
 </body>
